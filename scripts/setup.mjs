@@ -1,0 +1,18 @@
+// Creates .dev.vars with random local secrets. Never overwrites an existing file.
+import { existsSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+if (existsSync(".dev.vars")) { console.log(".dev.vars already exists, leaving it alone."); process.exit(); }
+const secret = () => randomBytes(24).toString("base64url");
+writeFileSync(".dev.vars", `# Add your key from platform.claude.com
+ANTHROPIC_API_KEY=
+WEBHOOK_SECRET=${secret()}
+ADMIN_PASSWORD=${secret()}
+SESSION_SECRET=${secret()}
+MCP_SERVICE_TOKEN=${secret()}
+# Optional. Until these are set, deliveries are recorded as dry runs.
+BITRIX24_WEBHOOK_URL=
+N8N_WEBHOOK_URL=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+`, { mode: 0o600 });
+console.log("Wrote .dev.vars. Add your ANTHROPIC_API_KEY; the dashboard password is ADMIN_PASSWORD.");

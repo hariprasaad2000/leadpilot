@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "leadpilot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Dashboard files. Workers static assets do the job Pages used to do, in the same deploy.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Replace the two ids below after `wrangler d1 create leadpilot` and `wrangler kv namespace create OAUTH_KV`.
+  "d1_databases": [{ "binding": "DB", "database_name": "leadpilot", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "leadpilot-jobs" }],
+    "consumers": [{ "queue": "leadpilot-jobs", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 3, "retry_delay": 10 }]
+  },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "PUBLIC_URL": "http://localhost:8787",
+    "MODEL": "claude-opus-5-5",
+    "EFFORT": "medium"
+  }
+}

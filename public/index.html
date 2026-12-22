@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeadPilot</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="auth" id="login" hidden>
+    <h1>LeadPilot</h1>
+    <form id="login-form">
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="error" role="alert" id="login-error"></p>
+      <button>Sign in</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header>
+      <h1>LeadPilot</h1>
+      <p id="summary"></p>
+      <button class="quiet" id="new-lead">Add test enquiry</button>
+    </header>
+    <div class="panes">
+      <nav aria-label="Leads"><ul id="leads"></ul></nav>
+      <article id="detail" aria-live="polite"></article>
+    </div>
+  </div>
+
+  <dialog id="lead-dialog">
+    <form id="lead-form">
+      <h2>Test enquiry</h2>
+      <label>Name<input name="name" required value="Simran Gill"></label>
+      <label>Email<input name="email" type="email" required value="simran@example.com"></label>
+      <label>Phone<input name="phone" required value="+1 416 555 0142"></label>
+      <label>Enquiry type<select name="enquiry_type"><option>Buying</option><option>Land</option><option>Selling</option><option>Other</option></select></label>
+      <label>Requirement<textarea name="requirement" rows="5" required>I live in Toronto and want to invest around 700,000 CAD in an off-plan 2 bed in Dubai. Money is ready, hoping to book this month.</textarea></label>
+      <p class="error" role="alert" id="lead-error"></p>
+      <div class="row"><button>Send enquiry</button><button type="button" class="quiet" id="lead-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

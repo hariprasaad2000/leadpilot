@@ -1,0 +1,10 @@
+# `npm run setup` creates .dev.vars with random secrets. These are the names it uses.
+ANTHROPIC_API_KEY=
+WEBHOOK_SECRET=
+ADMIN_PASSWORD=
+SESSION_SECRET=
+MCP_SERVICE_TOKEN=
+BITRIX24_WEBHOOK_URL=
+N8N_WEBHOOK_URL=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
