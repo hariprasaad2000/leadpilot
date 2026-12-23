@@ -1,5 +1,6 @@
 # `npm run setup` creates .dev.vars with random secrets. These are the names it uses.
 ANTHROPIC_API_KEY=
+PUBLIC_URL=http://localhost:8787
 WEBHOOK_SECRET=
 ADMIN_PASSWORD=
 SESSION_SECRET=

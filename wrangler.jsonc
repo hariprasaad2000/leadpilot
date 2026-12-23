@@ -2,13 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "leadpilot",
   "main": "src/index.ts",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // Dashboard files. Workers static assets do the job Pages used to do, in the same deploy.
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  // Replace the two ids below after `wrangler d1 create leadpilot` and `wrangler kv namespace create OAUTH_KV`.
-  "d1_databases": [{ "binding": "DB", "database_name": "leadpilot", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  // To deploy your own copy, replace the two ids below with yours, and PUBLIC_URL with your address.
+  "d1_databases": [{ "binding": "DB", "database_name": "leadpilot", "database_id": "f7749b01-4fcb-409c-9c6b-378f72e18718", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "8b6a52dfd2ef4a0597aac6dcff905753" }],
   "queues": {
     "producers": [{ "binding": "JOBS", "queue": "leadpilot-jobs" }],
     "consumers": [{ "queue": "leadpilot-jobs", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 3, "retry_delay": 10 }]
@@ -16,7 +18,7 @@
   "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true },
   "vars": {
-    "PUBLIC_URL": "http://localhost:8787",
+    "PUBLIC_URL": "https://leadpilot.hariprasaad2018.workers.dev",
     "MODEL": "claude-opus-5-5",
     "EFFORT": "medium"
   }

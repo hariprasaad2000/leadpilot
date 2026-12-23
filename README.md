@@ -2,6 +2,8 @@
 
 **An AI agent that qualifies property enquiries the moment they arrive, even when the office is asleep.** Built on Cloudflare Workers with the Claude SDK and a remote MCP server.
 
+**[See an example](https://leadpilot.hariprasaad2018.workers.dev/?example)** (made-up data and a scripted AI reply, no sign-in needed)
+
 Many Dubai brokerages sell to clients who live abroad. Someone filling in a contact form from Toronto at 8 pm is doing it at 5 am in Dubai. By the time the office opens, that person is asleep. LeadPilot uses the gap: it reads the enquiry, scores it, finds matching projects, works out when both sides are awake, and drafts a reply in English, Hindi or Punjabi. A person approves it with one click.
 
 ```

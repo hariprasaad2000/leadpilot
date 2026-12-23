@@ -4,6 +4,20 @@ const TARGET = { bitrix24: "Bitrix24", n8n: "n8n", google_calendar: "Google Cale
 const DELIVERY = { sending: "sending", sent: "sent", dry_run: "dry run", failed: "failed" };
 let selected = null, shown = "";
 
+// /?example shows one saved lead without signing in. It never calls the API, so visitors cannot reach real leads.
+const EXAMPLE = new URLSearchParams(location.search).has("example");
+let saved;
+async function exampleApi(path, body) {
+  saved ??= await (await fetch("/example.json")).json();
+  if (body) {
+    const status = body.decision;
+    saved.lead.status = saved.list.leads[0].status = saved.list.summary.by_status[0].status = status;
+    saved.lead.draft = { ...saved.lead.draft, subject: body.subject, body: body.body };
+    if (status === "approved") saved.lead.deliveries = Object.keys(TARGET).map((target) => ({ target, status: "dry_run", detail: "Example only, nothing was sent" }));
+  }
+  return structuredClone(path === "/leads" ? saved.list : saved.lead);
+}
+
 /** Builds elements with textContent only. Lead text is typed by strangers, so it must never become HTML. */
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -12,6 +26,7 @@ function el(tag, props = {}, ...children) {
 }
 
 async function api(path, body) {
+  if (EXAMPLE) return exampleApi(path, body);
   const res = await fetch(`/api${path}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
   const data = await res.json();
   if (res.status === 401 && path !== "/login") { showLogin(); throw new Error("Sign in first"); }
@@ -126,5 +141,7 @@ $("lead-form").onsubmit = async (e) => {
   catch (error) { $("lead-error").textContent = error.message; }
 };
 
+$("notice").hidden = !EXAMPLE;
+$("new-lead").hidden = EXAMPLE;
 refresh().catch(() => {});
 setInterval(() => { if (!$("app").hidden && !document.hidden) refresh().catch(() => {}); }, 3000);

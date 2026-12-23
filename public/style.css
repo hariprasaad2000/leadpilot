@@ -61,3 +61,4 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
   nav { border-right: 0; max-height: 40vh; overflow: auto; border-bottom: 1px solid var(--line); }
   header { flex-wrap: wrap; } #summary { order: 3; flex-basis: 100%; }
 }
+.notice { margin: 0; padding: 10px 20px; border-bottom: 1px solid var(--line); }

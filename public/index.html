@@ -9,6 +9,8 @@
 <body>
   <main class="auth" id="login" hidden>
     <h1>LeadPilot</h1>
+    <p>An AI agent that reads property enquiries, scores them and drafts a reply for a person to approve.</p>
+    <p><a href="/?example">See an example, no password needed</a></p>
     <form id="login-form">
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <p class="error" role="alert" id="login-error"></p>
@@ -22,6 +24,7 @@
       <p id="summary"></p>
       <button class="quiet" id="new-lead">Add test enquiry</button>
     </header>
+    <p class="notice" id="notice" hidden>Example with made-up data and a scripted AI reply. Nothing you click is sent. <a href="https://github.com/hariprasaad2000/leadpilot">See the code</a></p>
     <div class="panes">
       <nav aria-label="Leads"><ul id="leads"></ul></nav>
       <article id="detail" aria-live="polite"></article>

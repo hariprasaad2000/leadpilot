@@ -5,6 +5,8 @@ if (existsSync(".dev.vars")) { console.log(".dev.vars already exists, leaving it
 const secret = () => randomBytes(24).toString("base64url");
 writeFileSync(".dev.vars", `# Add your key from platform.claude.com
 ANTHROPIC_API_KEY=
+# wrangler.jsonc holds the live address; this one is for local use.
+PUBLIC_URL=http://localhost:8787
 WEBHOOK_SECRET=${secret()}
 ADMIN_PASSWORD=${secret()}
 SESSION_SECRET=${secret()}
