@@ -71,6 +71,10 @@ it("waits and tries again when Gemini is busy", async () => {
 it("fails clearly when Gemini refuses the key, stops early or never finishes", async () => {
   vi.stubGlobal("fetch", async () => new Response("API key not valid", { status: 400 }));
   await expect(runGemini(env, "s", "hi", [tool], () => {})).rejects.toThrow("Gemini answered 400: API key not valid");
+  const daily = vi.fn(async () => new Response("limit: 20 requests per day", { status: 429 }));
+  vi.stubGlobal("fetch", daily);
+  await expect(runGemini(env, "s", "hi", [tool], () => {})).rejects.toThrow("per day");
+  expect(daily).toHaveBeenCalledTimes(1); // no pointless retries
   answer({ status: "incomplete", steps: [] });
   await expect(runGemini(env, "s", "hi", [tool], () => {})).rejects.toThrow("stopped early: incomplete");
   answer(...Array.from({ length: 12 }, () => ({ status: "requires_action", steps: [call("a", "search", { kind: null, max: null })] })));

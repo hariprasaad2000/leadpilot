@@ -1,13 +1,16 @@
 /**
  * Sends each example through the running app and compares the result with the expected facts.
  * Uses your Gemini quota or Claude credit.   npm run eval   (with `npm run dev` running)
+ *   npm run eval -- 2 4      runs only examples 2 and 4
  */
 import { createHmac } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 process.loadEnvFile(".dev.vars");
 const base = process.env.LEADPILOT_URL ?? "http://localhost:8787";
-const cases = JSON.parse(readFileSync("evals/leads.json", "utf8")) as { lead: Record<string, string>; expect: Record<string, unknown> }[];
+const only = process.argv.slice(2).map(Number);
+const cases = (JSON.parse(readFileSync("evals/leads.json", "utf8")) as { lead: Record<string, string>; expect: Record<string, unknown> }[])
+  .filter((_, i) => !only.length || only.includes(i + 1));
 
 const login = await fetch(`${base}/api/login`, { method: "POST", body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }) });
 const cookie = login.headers.get("set-cookie")?.split(";")[0] ?? "";

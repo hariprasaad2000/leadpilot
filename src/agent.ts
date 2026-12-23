@@ -101,7 +101,7 @@ export function buildTools(env: Env, lead: Lead, state: RunState, trace: TraceSt
       inputSchema: z.object({ language: z.enum(["en", "hi", "pa"]), subject: z.string(), body: z.string() }),
       run: async (d) => {
         const allowed = [...state.prices, ...(state.budgetAed ? [state.budgetAed] : [])];
-        const problems = checkDraft(`${d.subject}\n${d.body}`, allowed);
+        const problems = checkDraft(`${d.subject}\n${d.body}`, allowed, lead.name);
         if (problems.length) return record("save_draft_reply", d, { saved: false, problems });
         await env.DB.prepare(
           "INSERT INTO drafts (lead_id, language, subject, body) VALUES (?,?,?,?) ON CONFLICT (lead_id) DO UPDATE SET language=excluded.language, subject=excluded.subject, body=excluded.body",

@@ -5,17 +5,24 @@ const PROMISES = [
   /गारंटी/, /ਗਾਰੰਟੀ/,
 ];
 
-/** All AED amounts in a text, so "AED 1.65M" and "AED 1,650,000" both become 1650000. */
+/** All AED amounts in a text, so "AED 1.65M", "AED 1,650,000" and "1,650,000 AED" all become 1650000. */
 export function aedAmounts(text: string): number[] {
-  return [...text.matchAll(/(?:AED|Dhs?\.?)\s*(\d[\d,]*(?:\.\d+)?)\s*(million|thousand|m|k)?\b/gi)].map((m) => {
+  const before = text.matchAll(/(?:AED|Dhs?\.?)\s*(\d[\d,]*(?:\.\d+)?)\s*(million|thousand|m|k)?\b/gi);
+  // With the currency last, ask for a comma or a unit, so "a 60/40 AED plan" is not read as a price.
+  const after = text.matchAll(/(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?(?=\s*(?:million|thousand|m|k)\b))\s*(million|thousand|m|k)?\s*(?:AED|Dhs?)\b/gi);
+  return [...before, ...after].map((m) => {
     const unit = (m[2] ?? "").toLowerCase();
     const scale = unit.startsWith("m") ? 1e6 : unit === "k" || unit === "thousand" ? 1e3 : 1;
     return Math.round(Number(m[1]!.replaceAll(",", "")) * scale);
   });
 }
 
-export function checkDraft(body: string, allowedAmounts: number[]): string[] {
+export function checkDraft(body: string, allowedAmounts: number[], clientName = ""): string[] {
   const problems: string[] = [];
+  // We write in English, Hindi or Punjabi. Smaller models sometimes slip in letters from another alphabet.
+  const text = clientName ? body.replaceAll(clientName, "") : body;
+  const strange = text.split(/\s+/).filter((word) => /(?![\p{Script=Latin}\p{Script=Devanagari}\p{Script=Gurmukhi}])\p{L}/u.test(word));
+  if (strange.length) problems.push(`These words contain letters from another alphabet, rewrite them: ${strange.slice(0, 5).join(", ")}`);
   for (const rule of PROMISES) {
     const hit = body.match(rule);
     if (hit) problems.push(`Remove "${hit[0]}": we never promise returns or outcomes.`);

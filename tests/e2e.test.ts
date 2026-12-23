@@ -139,9 +139,9 @@ it("accepts a lead once and qualifies it in the background", async () => {
   const [used, unused] = GEMINI ? [gemini, claude] : [claude, gemini];
   expect(used).toHaveLength(6); // one run only, despite the duplicate
   expect(unused).toHaveLength(0);
-  expect(done.run.model).toBe(GEMINI ? "gemini-helium" : "claude-opus-5-5");
+  expect(done.run.model).toBe(GEMINI ? "gemini-3.5-flash-lite" : "claude-opus-5-5");
   if (GEMINI) {
-    expect(gemini[0]).toMatchObject({ model: "gemini-helium", store: false });
+    expect(gemini[0]).toMatchObject({ model: "gemini-3.5-flash-lite", store: false });
     // The last request holds the whole conversation, with the model's thinking steps unchanged.
     expect(gemini[5].input.filter((s: any) => s.type === "thought").map((s: any) => s.signature)).toEqual(["sig-0", "sig-1", "sig-2", "sig-3", "sig-4"]);
     expect(gemini[5].input.at(-1)).toMatchObject({ type: "function_result", call_id: "call-4", is_error: false });

@@ -42,6 +42,15 @@ describe("call times", () => {
 describe("draft rules", () => {
   it("reads amounts in different formats", () => expect(aedAmounts("AED 1.65M or AED 1,650,000 or Dhs 720k")).toEqual([1_650_000, 1_650_000, 720_000]));
   it("accepts a clean draft", () => expect(checkDraft("Marasi Pearl starts from AED 1,650,000 on a 60/40 plan.", [1_650_000])).toEqual([]));
+  it("blocks letters from other alphabets, but not in the client's name", () => {
+    expect(checkDraft("ਵਿਲਾ ਦੀ ਖੋਜ ਬ\u0627\u0628\u062A ਪ੍ਰੋਜੈ\u05E7\u05D8", [])).toHaveLength(1);
+    expect(checkDraft("ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਹਰਪ੍ਰੀਤ ਜੀ। नमस्ते, Café 60/40 £650,000", [])).toEqual([]);
+    expect(checkDraft("Hi \u0633\u0627\u0631\u0629, thank you.", [], "\u0633\u0627\u0631\u0629")).toEqual([]);
+  });
+  it("finds prices written with the currency last", () => {
+    expect(aedAmounts("2,900,000 AED or 1.65M AED, 60/40 AED plan")).toEqual([2_900_000, 1_650_000]);
+    expect(checkDraft("ਕੀਮਤ 999,000 AED", [1_650_000])).toHaveLength(1);
+  });
   it("blocks promises, invented prices and yields", () => expect(checkDraft("Guaranteed 8% return from AED 999,000", [1_650_000])).toHaveLength(3));
 });
 

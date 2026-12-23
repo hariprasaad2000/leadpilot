@@ -2,7 +2,7 @@
 
 **An AI agent that qualifies property enquiries the moment they arrive, even when the office is asleep.** Built on Cloudflare Workers with the Claude SDK, optional Gemini support and a remote MCP server.
 
-**[See an example](https://leadpilot.hariprasaad2018.workers.dev/?example)** (made-up data and a scripted AI reply, no sign-in needed)
+**[See an example](https://leadpilot.hariprasaad2018.workers.dev/?example)** (a made-up customer with a real AI reply, no sign-in needed)
 
 Many Dubai brokerages sell to clients who live abroad. Someone filling in a contact form from Toronto at 8 pm is doing it at 5 am in Dubai. By the time the office opens, that person is asleep. LeadPilot uses the gap: it reads the enquiry, scores it, finds matching projects, works out when both sides are awake, and drafts a reply in English, Hindi or Punjabi. A person approves it with one click.
 
@@ -71,6 +71,8 @@ npm run test:e2e     # real Worker, D1, queue, OAuth and MCP, with scripted stan
 npm run test:e2e:gemini   # the same tests with a stand-in for Gemini
 npm run eval         # six example enquiries against the real model (uses API credit; needs `npm run dev`)
 ```
+
+On 23 December 2026, Gemini 3.5 Flash-Lite got 42 of 42 facts right on the six examples. That is a small set, so treat it as a check, not a benchmark.
 
 The evals compare every extracted fact with the expected one. They include a Punjabi enquiry, a budget in crore rupees, spam, and a prompt-injection attempt.
 

@@ -30,7 +30,8 @@ async function ask(env: Env, body: string): Promise<Reply> {
     });
     if (res.ok) return res.json();
     const error = (await res.text()).slice(0, 300);
-    if (!wait || ![429, 503].includes(res.status)) throw new Error(`Gemini answered ${res.status}: ${error}`);
+    // Waiting helps with a limit per minute, but not with one per day.
+    if (!wait || ![429, 503].includes(res.status) || error.includes("per day")) throw new Error(`Gemini answered ${res.status}: ${error}`);
     await new Promise((resolve) => setTimeout(resolve, wait * 1000));
   }
   throw new Error("unreachable");
