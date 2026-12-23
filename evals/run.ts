@@ -1,6 +1,6 @@
 /**
  * Sends each example through the running app and compares the result with the expected facts.
- * Uses your Claude API credit.   npm run eval   (with `npm run dev` running)
+ * Uses your Gemini quota or Claude credit.   npm run eval   (with `npm run dev` running)
  */
 import { createHmac } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ async function run({ lead, expect }: (typeof cases)[number], index: number) {
   const signature = createHmac("sha256", process.env.WEBHOOK_SECRET!).update(`${timestamp}.${body}`).digest("hex");
   const { id } = await (await fetch(`${base}/webhooks/lead`, { method: "POST", headers: { "x-timestamp": timestamp, "x-signature": signature }, body })).json() as { id: string };
   let result: any;
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 240; i++) {
     await new Promise((r) => setTimeout(r, 2000));
     result = await (await fetch(`${base}/api/leads/${id}`, { headers: { cookie } })).json();
     if (!["new", "processing"].includes(result.status)) break;

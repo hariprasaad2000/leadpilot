@@ -10,12 +10,13 @@
     "db:remote": "wrangler d1 migrations apply leadpilot --remote",
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/gemini.test.ts",
     "demo": "node scripts/send-lead.mjs",
     "ops": "node --experimental-strip-types ops-agent/index.ts",
     "setup": "node scripts/setup.mjs",
     "eval": "node --experimental-strip-types evals/run.ts",
-    "test:e2e": "vitest run tests/e2e.test.ts --testTimeout 45000"
+    "test:e2e": "vitest run tests/e2e.test.ts --testTimeout 45000",
+    "test:e2e:gemini": "AI=gemini vitest run tests/e2e.test.ts --testTimeout 45000"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",

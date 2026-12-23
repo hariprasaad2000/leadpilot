@@ -1,6 +1,6 @@
 # LeadPilot
 
-**An AI agent that qualifies property enquiries the moment they arrive, even when the office is asleep.** Built on Cloudflare Workers with the Claude SDK and a remote MCP server.
+**An AI agent that qualifies property enquiries the moment they arrive, even when the office is asleep.** Built on Cloudflare Workers with the Claude SDK, optional Gemini support and a remote MCP server.
 
 **[See an example](https://leadpilot.hariprasaad2018.workers.dev/?example)** (made-up data and a scripted AI reply, no sign-in needed)
 
@@ -9,7 +9,7 @@ Many Dubai brokerages sell to clients who live abroad. Someone filling in a cont
 ```
 website form ──signed webhook──► Worker ──► D1 ──► Queue
                                                     │
-                                        Claude agent (tool runner)
+                                        AI agent (Claude or Gemini)
                                         save_qualification · search_projects
                                         find_call_times · save_draft_reply
                                                     │
@@ -23,7 +23,7 @@ Cron, every 15 minutes ──► reminder when a good lead waits over 30 minutes
 
 ## Design decisions
 
-- **Claude reads and writes. Code decides.** Claude turns a free-text message into facts. Scoring, currency conversion and time zones are ordinary tested code, so the same facts always give the same score.
+- **The model reads and writes. Code decides.** It turns a free-text message into facts. Scoring, currency conversion and time zones are ordinary tested code, so the same facts always give the same score.
 - **The agent cannot contact anyone.** Enquiries come from strangers and may contain hostile instructions. Each tool is built for one lead, the model never supplies a lead ID, and no tool sends anything.
 - **Drafts are checked before a person sees them.** Promised returns, yields, and prices that are not in the inventory are refused, and the agent has to rewrite.
 - **Approval is not available over MCP.** A connected AI client can read leads and add notes. Only a signed-in person can approve a reply.
@@ -33,7 +33,7 @@ Cron, every 15 minutes ──► reminder when a good lead waits over 30 minutes
 
 | Skill | Where |
 |---|---|
-| LLM API, function calling, agents | [`src/agent.ts`](src/agent.ts): Claude SDK tool runner with four tools |
+| LLM API, function calling, agents | [`src/agent.ts`](src/agent.ts): Claude SDK tool runner with four tools. [`src/gemini.ts`](src/gemini.ts): the same tools with a hand-written loop for Gemini |
 | MCP server | [`src/mcp.ts`](src/mcp.ts): remote server, tools depend on the granted scope |
 | OAuth, as a server | [`src/index.ts`](src/index.ts), [`src/routes.ts`](src/routes.ts): client registration, PKCE, consent page |
 | OAuth, as a client | [`src/integrations/google.ts`](src/integrations/google.ts): PKCE, encrypted refresh token |
@@ -46,7 +46,7 @@ Cron, every 15 minutes ──► reminder when a good lead waits over 30 minutes
 
 ```bash
 npm install
-npm run setup        # creates .dev.vars with random secrets; add your ANTHROPIC_API_KEY
+npm run setup        # creates .dev.vars with random secrets; add GEMINI_API_KEY or ANTHROPIC_API_KEY
 npm run types
 npm run db:local
 npm run dev          # http://localhost:8787, password is ADMIN_PASSWORD in .dev.vars
@@ -56,7 +56,7 @@ In a second terminal:
 
 ```bash
 npm run demo                                             # sends a signed example enquiry
-npm run ops -- "Which leads should we call first today?" # Claude Agent SDK over MCP
+npm run ops -- "Which leads should we call first today?" # Claude Agent SDK over MCP, needs a Claude key
 ```
 
 To connect Claude Code: `claude mcp add --transport http leadpilot http://localhost:8787/mcp`, then sign in when asked.
@@ -68,6 +68,7 @@ Bitrix24, n8n and Google Calendar stay in **dry-run** mode until their settings 
 ```bash
 npm test             # scoring, time zones, draft rules, signatures
 npm run test:e2e     # real Worker, D1, queue, OAuth and MCP, with scripted stand-ins for Claude, Bitrix24 and n8n
+npm run test:e2e:gemini   # the same tests with a stand-in for Gemini
 npm run eval         # six example enquiries against the real model (uses API credit; needs `npm run dev`)
 ```
 
@@ -81,7 +82,7 @@ npx wrangler kv namespace create OAUTH_KV
 npx wrangler queues create leadpilot-jobs
 # put the two ids and your public address (PUBLIC_URL) in wrangler.jsonc
 npm run db:remote
-npx wrangler secret put ANTHROPIC_API_KEY   # repeat for each name in .dev.vars.example that you use
+npx wrangler secret put GEMINI_API_KEY   # or ANTHROPIC_API_KEY; repeat for each name in .dev.vars.example that you use
 npm run deploy
 ```
 
@@ -90,6 +91,7 @@ Put Cloudflare Access in front of the dashboard paths (`/` and `/api/*`) for rea
 ## Limits
 
 - There is one shared dashboard password. A real team needs individual accounts and a login rate limit.
+- With both keys set, Gemini is used. Google may use free-tier content to improve its products, so use the free tier only with made-up enquiries.
 - Exchange rates are fixed, indicative values used only for sorting leads.
 - Deliveries are at-least-once: if a system accepts a request and the connection drops before it answers, the retry can create a duplicate.
 - The Bitrix24 and Google Calendar code has not been run against live accounts.

@@ -12,10 +12,13 @@ export interface Env {
   OAUTH_PROVIDER: OAuthHelpers;
   PUBLIC_URL: string;
   MODEL: string;
+  GEMINI_MODEL: string;
   EFFORT: "low" | "medium" | "high";
   // Secrets (wrangler secret put ... / .dev.vars)
   ANTHROPIC_API_KEY: string;
   ANTHROPIC_BASE_URL?: string; // only used by the end-to-end test
+  GEMINI_API_KEY?: string; // when set, Gemini is used and not Claude
+  GEMINI_BASE_URL?: string; // only used by the end-to-end test
   WEBHOOK_SECRET: string;
   ADMIN_PASSWORD: string;
   SESSION_SECRET: string;

@@ -20,6 +20,7 @@
   "vars": {
     "PUBLIC_URL": "https://leadpilot.hariprasaad2018.workers.dev",
     "MODEL": "claude-opus-5-5",
+    "GEMINI_MODEL": "gemini-helium",
     "EFFORT": "medium"
   }
 }

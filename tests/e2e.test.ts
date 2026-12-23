@@ -1,6 +1,7 @@
 /**
  * Runs the real Worker, D1 database, queue, OAuth server and MCP server locally.
  * Only the outside world is faked: a scripted stand-in answers as Claude, Bitrix24 and n8n.
+ * AI=gemini runs the same tests with a stand-in for Gemini.
  * This proves the plumbing. The evals (npm run eval) measure the real model.
  */
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -13,11 +14,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-const PORT = 8799, FAKE = 8798, BASE = `http://localhost:${PORT}`;
+const GEMINI = process.env.AI === "gemini";
+const PORT = GEMINI ? 8797 : 8799, FAKE = PORT - 1 - (GEMINI ? 1 : 0), BASE = `http://localhost:${PORT}`;
 const SECRET = "test-webhook-secret", PASSWORD = "test-password", SERVICE = "test-service-token";
 const state = mkdtempSync(join(tmpdir(), "leadpilot-"));
 let worker: ChildProcess, fake: Server, log = "";
-const claude: any[] = [], bitrix: any[] = [], n8n: { headers: any; raw: string }[] = [];
+const claude: any[] = [], gemini: any[] = [], bitrix: any[] = [], n8n: { headers: any; raw: string }[] = [];
 const threads = new Map<string, { spam: boolean; turn: number }>();
 let bitrixFailures = 1; // the first call fails, to prove the queue retries
 
@@ -50,6 +52,16 @@ beforeAll(async () => {
         content: step ? [{ type: "tool_use", id: `toolu_${claude.length}`, name: step[0], input: step[1] }] : [{ type: "text", text: "Done." }],
       });
     }
+    if (req.url === "/v1beta/interactions") {
+      const body = JSON.parse(raw), turn = body.input.filter((s: any) => s.type === "function_result").length;
+      gemini.push(body);
+      const spam = JSON.stringify(body.input[0]).includes("backlinks");
+      const step = spam ? [["save_qualification", { ...qualification, is_spam: true }] as const][turn] : script[turn];
+      return send({
+        id: `i${gemini.length}`, status: step ? "requires_action" : "completed", usage: { total_input_tokens: 100, total_output_tokens: 15, total_thought_tokens: 5 },
+        steps: [{ type: "thought", signature: `sig-${turn}` }, step ? { type: "function_call", id: `call-${turn}`, name: step[0], arguments: step[1] } : { type: "model_output", content: [{ type: "text", text: "Done." }] }],
+      });
+    }
     if (req.url === "/bitrix/crm.lead.add.json") {
       if (bitrixFailures-- > 0) return send({}, 503);
       bitrix.push(JSON.parse(raw));
@@ -63,6 +75,7 @@ beforeAll(async () => {
   const vars = {
     PUBLIC_URL: BASE, ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: `http://localhost:${FAKE}`, WEBHOOK_SECRET: SECRET, ADMIN_PASSWORD: PASSWORD,
     SESSION_SECRET: "test-session-secret", MCP_SERVICE_TOKEN: SERVICE, BITRIX24_WEBHOOK_URL: `http://localhost:${FAKE}/bitrix/`, N8N_WEBHOOK_URL: `http://localhost:${FAKE}/n8n`,
+    GEMINI_API_KEY: GEMINI ? "test-gemini" : "", GEMINI_BASE_URL: `http://localhost:${FAKE}`,
     GOOGLE_CLIENT_ID: "", // stays unconfigured, so it must be a dry run
   };
   worker = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--persist-to", state, "--test-scheduled", "--show-interactive-dev-session=false",
@@ -123,8 +136,16 @@ it("accepts a lead once and qualifies it in the background", async () => {
   expect(done.call_slots.length).toBeGreaterThan(0);
   expect(done.run.trace.map((s: any) => s.tool)).toEqual(script.map(([name]) => name));
   expect(done.run.trace[3].output).toMatchObject({ saved: false }); // the bad draft was refused
-  expect(claude).toHaveLength(6); // one run only, despite the duplicate
-  expect(claude[0].fallbacks).toBe("default");
+  const [used, unused] = GEMINI ? [gemini, claude] : [claude, gemini];
+  expect(used).toHaveLength(6); // one run only, despite the duplicate
+  expect(unused).toHaveLength(0);
+  expect(done.run.model).toBe(GEMINI ? "gemini-helium" : "claude-opus-5-5");
+  if (GEMINI) {
+    expect(gemini[0]).toMatchObject({ model: "gemini-helium", store: false });
+    // The last request holds the whole conversation, with the model's thinking steps unchanged.
+    expect(gemini[5].input.filter((s: any) => s.type === "thought").map((s: any) => s.signature)).toEqual(["sig-0", "sig-1", "sig-2", "sig-3", "sig-4"]);
+    expect(gemini[5].input.at(-1)).toMatchObject({ type: "function_result", call_id: "call-4", is_error: false });
+  } else expect(claude[0].fallbacks).toBe("default");
   expect(bitrix).toHaveLength(0); // nothing leaves before approval
   expect(n8n).toHaveLength(0);
 });

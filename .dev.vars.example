@@ -1,4 +1,6 @@
 # `npm run setup` creates .dev.vars with random secrets. These are the names it uses.
+# One of these two. If both are set, Gemini is used.
+GEMINI_API_KEY=
 ANTHROPIC_API_KEY=
 PUBLIC_URL=http://localhost:8787
 WEBHOOK_SECRET=
